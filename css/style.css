@@ -1,0 +1,24 @@
+body {
+    font-family: Arial;
+}
+
+.products {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.product {
+    border: 1px solid #ccc;
+    padding: 15px;
+    width: 200px;
+}
+
+button:disabled {
+    background: gray;
+    color: white;
+}
+
+a:visited, a:link{
+    color: black;
+}
