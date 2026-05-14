@@ -1,0 +1,1 @@
+# Minimarket-Zaverecny_projekt_SWA
