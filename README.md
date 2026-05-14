@@ -1,10 +1,82 @@
+<a name="top"></a>
 # E-shop (PHP + MySQL)
+
+A simple e-commerce project built with PHP and MySQL. The project serves as a demonstration of working with the backend, the database, and basic administration.
 
 Jednoduchý e-shop vytvořený v PHP s využitím MySQL databáze. Projekt slouží jako ukázka práce s backendem, databází a základní administrací.
 
 ---
 
-## Funkce
+## Language / Jazyk
+
+[English](#english) | [Čeština](#czech)
+
+---
+<a name="english"></a>
+## English
+
+### Features
+
+* Product listing by categories
+* Shopping cart (add, remove, quantity update)
+* Order creation
+* Order storage in database
+* Admin panel for managing:
+  * products
+  * categories
+  * orders
+
+---
+
+### Technologies
+
+* PHP (procedural + PDO)
+* MySQL
+* HTML / CSS
+* Session (shopping cart)
+
+---
+
+### Installation
+1. Clone the repository:
+   
+* `git clone <url>`
+  
+2. Create a MySQL database
+
+3. Run SQL scripts:
+
+* `sql/create_database.sql`
+* `sql/insert_data.sql`
+
+4. Configure database connection in:
+```
+/includes/db_connect.php
+```
+6. Run project on local server (e.g. XAMPP)
+
+---
+
+### Security
+
+* Uses prepared statements (SQL injection protection)
+* Basic input validation
+* Admin panel is not password protected (recommended to add)
+
+---
+
+### Notes
+
+* Images in `/uploads` are for demonstration purposes only
+* Project is intended as a school / portfolio project
+
+[⬆ back to top](#top)
+
+
+<a name="czech"></a>
+## Česky
+
+### Funkce
 
 * Výpis produktů podle kategorií
 * Nákupní košík (přidávání, odebírání, úprava množství)
@@ -17,7 +89,7 @@ Jednoduchý e-shop vytvořený v PHP s využitím MySQL databáze. Projekt slou�
 
 ---
 
-## Použité technologie
+### Použité technologie
 
 * PHP (procedurální + PDO)
 * MySQL
@@ -26,13 +98,11 @@ Jednoduchý e-shop vytvořený v PHP s využitím MySQL databáze. Projekt slou�
 
 ---
 
-##  Instalace
+### Instalace
 
 1. Naklonuj repozitář:
-
-```
-git clone <url>
-```
+   
+* `git clone <url>`
 
 2. Vytvoř databázi v MySQL
 
@@ -51,7 +121,7 @@ git clone <url>
 
 ---
 
-## Bezpečnost
+### Bezpečnost
 
 * Projekt používá prepared statements (ochrana proti SQL injection)
 * Základní validace vstupů
@@ -59,7 +129,9 @@ git clone <url>
 
 ---
 
-## Poznámky
+### Poznámky
 
 * Obrázky ve složce `/uploads` slouží pouze pro demonstrační účely
 * Projekt je určen primárně jako školní / ukázkový
+
+[⬆ zpět nahoru](#top)
