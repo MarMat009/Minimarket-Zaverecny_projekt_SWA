@@ -6,8 +6,15 @@ require 'includes/functions.php';
 if (isset($_GET['delete'])) {
     $id = (int)$_GET['delete'];
 
-    $stmt = $pdo->prepare("DELETE FROM products WHERE id = ?");
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM order_items WHERE product_id = ?");
     $stmt->execute([$id]);
+
+    if ($stmt->fetchColumn() > 0) {
+        $_SESSION['admin_flash'] = "Produkt nelze smazat – je součástí objednávky";
+    } else {
+        $stmt = $pdo->prepare("DELETE FROM products WHERE id = ?");
+        $stmt->execute([$id]);
+    }
 
     header("Location: admin.php");
     exit;
@@ -16,8 +23,15 @@ if (isset($_GET['delete'])) {
 if (isset($_GET['delete_cat'])) {
     $id = (int)$_GET['delete_cat'];
 
-    $stmt = $pdo->prepare("DELETE FROM categories WHERE id = ?");
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM products WHERE category_id = ?");
     $stmt->execute([$id]);
+
+    if ($stmt->fetchColumn() > 0) {
+        $_SESSION['admin_flash'] = "Kategorii nelze smazat – obsahuje produkty";
+    } else {
+        $stmt = $pdo->prepare("DELETE FROM categories WHERE id = ?");
+        $stmt->execute([$id]);
+    }
 
     header("Location: admin.php");
     exit;
@@ -67,17 +81,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['name'])) {
 
     if (!empty($_FILES['image']['name'])) {
 
-        $allowed = ['image/jpeg', 'image/png', 'image/webp'];
+        // typ se zjišťuje z obsahu souboru, přípona se odvozuje z typu
+        $allowed = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+        ];
+        $mime = null;
 
-        if (in_array($_FILES['image']['type'], $allowed) &&
+        if ($_FILES['image']['error'] === UPLOAD_ERR_OK) {
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime = $finfo->file($_FILES['image']['tmp_name']);
+        }
+
+        if ($mime && isset($allowed[$mime]) &&
             $_FILES['image']['size'] < 2 * 1024 * 1024) {
 
-            $fileName = uniqid() . "_" . basename($_FILES['image']['name']);
-            $targetPath = "uploads/" . $fileName;
+            $targetPath = "uploads/" . uniqid() . "." . $allowed[$mime];
 
-            move_uploaded_file($_FILES['image']['tmp_name'], $targetPath);
+            if (move_uploaded_file($_FILES['image']['tmp_name'], $targetPath)) {
+                $image_path = $targetPath;
+            }
+        }
 
-            $image_path = $targetPath;
+        if (!$image_path) {
+            $_SESSION['admin_flash'] = "Obrázek nebyl nahrán – povolené jsou JPG, PNG a WebP do 2 MB";
         }
     }
 
@@ -129,6 +157,10 @@ if (isset($_GET['edit'])) {
     <button type="button">Zpět do katalogu</button>
 </a>
 <h1>ADMIN PANEL</h1>
+<?php if (isset($_SESSION['admin_flash'])): ?>
+    <p style="color:red;"><?= e($_SESSION['admin_flash']) ?></p>
+    <?php unset($_SESSION['admin_flash']); ?>
+<?php endif; ?>
 <hr>
 <h2>Kategorie</h2>
 
@@ -156,18 +188,18 @@ if (isset($_GET['edit'])) {
 <form method="POST" enctype="multipart/form-data">
 
     <input type="hidden" name="id" value="<?= $edit['id'] ?? '' ?>">
-    <input type="text" name="name" placeholder="Název" value="<?= $edit['name'] ?? '' ?>" required>
-    <input type="number" name="price" placeholder="Cena" value="<?= $edit['price'] ?? '' ?>" required>
+    <input type="text" name="name" placeholder="Název" value="<?= e($edit['name'] ?? '') ?>" required>
+    <input type="number" step="0.01" name="price" placeholder="Cena" value="<?= $edit['price'] ?? '' ?>" required>
     <input type="number" name="stock_quantity" placeholder="Sklad" value="<?= $edit['stock_quantity'] ?? '' ?>" required>
     <select name="category_id" required>
         <?php foreach ($categories as $c): ?>
-            <option value="<?= $c['id'] ?>">
+            <option value="<?= $c['id'] ?>" <?= ($edit['category_id'] ?? null) == $c['id'] ? 'selected' : '' ?>>
                 <?= e($c['name']) ?>
             </option>
         <?php endforeach; ?>
     </select>
 
-    <textarea name="description"><?= $edit['description'] ?? '' ?></textarea>
+    <textarea name="description"><?= e($edit['description'] ?? '') ?></textarea>
     <input type="file" name="image">
     <button>
         <?= $edit ? 'Uložit' : 'Přidat' ?>
@@ -209,6 +241,7 @@ if (isset($_GET['edit'])) {
     <th>ID</th>
     <th>Jméno</th>
     <th>Email</th>
+    <th>Adresa</th>
     <th>Cena</th>
     <th>Datum</th>
     <th>Status</th>
@@ -220,6 +253,7 @@ if (isset($_GET['edit'])) {
     <td><?= $o['id'] ?></td>
     <td><?= e($o['customer_name']) ?></td>
     <td><?= e($o['customer_email']) ?></td>
+    <td><?= nl2br(e($o['customer_address'])) ?></td>
     <td><?= $o['total_price'] ?> Kč</td>
     <td><?= $o['order_date'] ?></td>
 

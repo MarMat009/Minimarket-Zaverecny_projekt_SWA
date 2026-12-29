@@ -42,18 +42,16 @@ Jednoduchý e-shop vytvořený v PHP s využitím MySQL databáze. Projekt slou�
    
 * `git clone <url>`
   
-2. Create a MySQL database
+2. Run SQL scripts:
 
-3. Run SQL scripts:
-
-* `sql/create_database.sql`
+* `sql/create_database.sql` (creates the `zaverecny_projekt` database)
 * `sql/insert_data.sql`
 
-4. Configure database connection in:
+3. Configure database connection in:
 ```
 /includes/db_connect.php
 ```
-6. Run project on local server (e.g. XAMPP)
+4. Run project on local server (e.g. XAMPP)
 
 ---
 
@@ -104,20 +102,18 @@ Jednoduchý e-shop vytvořený v PHP s využitím MySQL databáze. Projekt slou�
    
 * `git clone <url>`
 
-2. Vytvoř databázi v MySQL
+2. Spusť SQL skripty:
 
-3. Spusť SQL skripty:
-
-* `sql/create_database.sql`
+* `sql/create_database.sql` (vytvoří databázi `zaverecny_projekt`)
 * `sql/insert_data.sql`
 
-4. Nastav připojení k databázi v:
+3. Nastav připojení k databázi v:
 
 ```
 /includes/db_connect.php
 ```
 
-5. Spusť projekt na lokálním serveru (např. XAMPP)
+4. Spusť projekt na lokálním serveru (např. XAMPP)
 
 ---
 

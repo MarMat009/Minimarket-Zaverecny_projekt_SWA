@@ -14,9 +14,9 @@ INSERT INTO products (id, category_id, name, description, price, stock_quantity,
 (8, 3, 'Detektivka', 'Napínavý detektivní román', 250, 40, 'uploads/detective_book.jpg'),
 (9, 3, 'Sci-fi kniha', 'Vědeckofantastický příběh', 300, 35, 'uploads/scifi_book.jpg'),
 (10, 3, 'Kuchařka', 'Recepty z celého světa', 450, 18, 'uploads/cookbook.jpg');
-INSERT INTO orders (id, order_date, customer_name, customer_email, total_price, status) VALUES
-(1, '2026-04-01', 'Test User1', 'test1@example.com', 13500, 'prijato'),
-(2, '2026-04-02', 'Test User2', 'test2@example.com', 1600, 'vyrizeno');
+INSERT INTO orders (id, order_date, customer_name, customer_email, customer_address, total_price, status) VALUES
+(1, '2026-04-01', 'Test User1', 'test1@example.com', 'Testovací 1, 110 00 Praha', 13500, 'prijato'),
+(2, '2026-04-02', 'Test User2', 'test2@example.com', 'Testovací 2, 602 00 Brno', 1100, 'dokončeno');
 INSERT INTO order_items (id, order_id, product_id, quantity, price_at_purchase) VALUES
 (1, 1, 1, 1, 12000),
 (2, 1, 3, 1, 1500),

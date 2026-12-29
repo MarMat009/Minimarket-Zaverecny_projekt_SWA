@@ -21,8 +21,12 @@ try {
         <button type="button">Zpět do katalogu</button>
       </a>';
 
-} catch (Exception $e) {
+} catch (PDOException $e) {
     echo "<p style='color:red'>Došlo k chybě</p>";
+    echo '<a href="../cart.php">Zpět do košíku</a>';
+} catch (Exception $e) {
+    echo "<p style='color:red'>Objednávku nelze dokončit: " . e($e->getMessage()) . "</p>";
+    echo '<a href="../cart.php">Zpět do košíku</a>';
 }
 ?>
 <head>

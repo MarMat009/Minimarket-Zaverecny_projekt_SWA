@@ -12,42 +12,41 @@ function processOrder($pdo, $cart, $name, $email, $address) {
         throw new Exception("Neplatná data");
     }
 
-    // výpočet ceny + kontrola skladu
-    $total = 0;
-    foreach ($cart as $id => $qty) {
-        $stmt = $pdo->prepare("SELECT price, stock_quantity FROM products WHERE id = ?");
-        $stmt->execute([$id]);
-        $p = $stmt->fetch();
-
-        if (!$p) {
-            throw new Exception("Produkt neexistuje");
-        }
-
-        if ($qty > $p['stock_quantity']) {
-            throw new Exception("Nedostatek na skladě");
-        }
-
-        $total += $p['price'] * $qty;
-    }
-
     $pdo->beginTransaction();
     try {
+        // výpočet ceny + kontrola skladu (FOR UPDATE zamkne produkty do konce transakce)
+        $total = 0;
+        $prices = [];
+        foreach ($cart as $id => $qty) {
+            $stmt = $pdo->prepare("SELECT price, stock_quantity FROM products WHERE id = ? FOR UPDATE");
+            $stmt->execute([$id]);
+            $p = $stmt->fetch();
+
+            if (!$p) {
+                throw new Exception("Produkt neexistuje");
+            }
+
+            if ($qty > $p['stock_quantity']) {
+                throw new Exception("Nedostatek na skladě");
+            }
+
+            $prices[$id] = $p['price'];
+            $total += $p['price'] * $qty;
+        }
+
         $stmt = $pdo->prepare("
-            INSERT INTO orders (customer_name, customer_email, total_price, status)
-            VALUES (?, ?, ?, 'prijato')
+            INSERT INTO orders (customer_name, customer_email, customer_address, total_price, status)
+            VALUES (?, ?, ?, ?, 'prijato')
         ");
-        $stmt->execute([$name, $email, $total]);
+        $stmt->execute([$name, $email, $address, $total]);
         $order_id = $pdo->lastInsertId();
 
         foreach ($cart as $id => $qty) {
-            $stmt = $pdo->prepare("SELECT price FROM products WHERE id = ?");
-            $stmt->execute([$id]);
-            $p = $stmt->fetch();
             $stmt = $pdo->prepare("
                 INSERT INTO order_items (order_id, product_id, quantity, price_at_purchase)
                 VALUES (?, ?, ?, ?)
             ");
-            $stmt->execute([$order_id, $id, $qty, $p['price']]);
+            $stmt->execute([$order_id, $id, $qty, $prices[$id]]);
             $stmt = $pdo->prepare("
                 UPDATE products 
                 SET stock_quantity = stock_quantity - ? 

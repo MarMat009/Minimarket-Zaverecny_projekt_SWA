@@ -93,7 +93,11 @@ $stmt = $pdo->prepare("SELECT * FROM products WHERE id = ?");
 $stmt->execute([$id]);
 $p = $stmt->fetch();
 
-if (!$p) continue;
+if (!$p) {
+    // produkt byl mezitím smazán
+    unset($_SESSION['cart'][$id]);
+    continue;
+}
 
 $subtotal = $p['price'] * $qty;
 $total += $subtotal;

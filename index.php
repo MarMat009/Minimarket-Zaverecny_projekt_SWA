@@ -7,6 +7,7 @@ require 'includes/functions.php';
 
 $search = $_GET['q'] ?? '';
 $order = $_GET['order'] ?? 'name_asc';
+$category = (int)($_GET['category'] ?? 0);
 $order_sql = "name ASC";
 
 switch ($order) {
@@ -21,10 +22,19 @@ switch ($order) {
         break;
 }
 
-$sql = "SELECT * FROM products WHERE name LIKE ? ORDER BY $order_sql";
-$stmt = $pdo->prepare($sql);
-$stmt->execute(["%$search%"]);
+$sql = "SELECT * FROM products WHERE name LIKE ?";
+$params = ["%$search%"];
+
+if ($category > 0) {
+    $sql .= " AND category_id = ?";
+    $params[] = $category;
+}
+
+$stmt = $pdo->prepare("$sql ORDER BY $order_sql");
+$stmt->execute($params);
 $products = $stmt->fetchAll();
+
+$categories = $pdo->query("SELECT id, name FROM categories ORDER BY name")->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -40,11 +50,25 @@ $products = $stmt->fetchAll();
 </a>
 <h1>Katalog produktů</h1>
 
+<?php if (($_GET['success'] ?? '') === 'added'): ?>
+    <p style="color:green;">Produkt byl přidán do košíku</p>
+<?php elseif (($_GET['error'] ?? '') === 'stock_limit'): ?>
+    <p style="color:red;">Nelze přidat více kusů – skladový limit</p>
+<?php endif; ?>
+
 <form method="GET">
     <input type="text" name="q" placeholder="Hledat..."
            value="<?= e($_GET['q'] ?? '') ?>">
     <button type="submit">Hledat</button>
     <br><br>
+    <select name="category" onchange="this.form.submit()">
+        <option value="0">Všechny kategorie</option>
+        <?php foreach ($categories as $c): ?>
+            <option value="<?= $c['id'] ?>" <?= (int)$c['id'] === $category ? 'selected' : '' ?>>
+                <?= e($c['name']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
     <select name="order" onchange="this.form.submit()">
 
         <option value="name_asc" <?= ($_GET['order'] ?? '') === 'name_asc' ? 'selected' : '' ?>>
@@ -68,7 +92,11 @@ $products = $stmt->fetchAll();
 <div class="products">
 
 <?php if (empty($products)): ?>
-    <p>Žádné produkty pro výraz "<strong><?= e($search) ?></strong>"</p>
+    <?php if ($search !== ''): ?>
+        <p>Žádné produkty pro výraz "<strong><?= e($search) ?></strong>"</p>
+    <?php else: ?>
+        <p>Žádné produkty</p>
+    <?php endif; ?>
 
 <?php else: ?>
     <?php foreach ($products as $p): ?>

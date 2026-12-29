@@ -24,6 +24,7 @@ CREATE TABLE orders (
     order_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     customer_name VARCHAR(255) NOT NULL,
     customer_email VARCHAR(255) NOT NULL,
+    customer_address TEXT NOT NULL,
     total_price DECIMAL(10,2) NOT NULL,
     status VARCHAR(50) NOT NULL
 );
